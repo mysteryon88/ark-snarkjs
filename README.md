@@ -11,6 +11,10 @@ Currently supports **Groth16** on curves **BN254** and **BLS12-381**.
 cargo add ark-snarkjs
 ```
 
+## Upgrading to 0.3.0
+
+`vk_to_snarkjs`, `g1_xy`, `g1_xyz`, `g2_xyxy`, and `g2_xyxy_z` now return `std::io::Result`. Use `?` or handle the error before reading the verification key or coordinates. Infinity points and inconsistent public input counts now produce errors.
+
 ## Example
 
 Here is a full example with a simple circuit, proof generation, verification, and exporting proof + verifying key into snarkjs-compatible JSON.
