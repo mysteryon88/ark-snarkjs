@@ -17,29 +17,23 @@ cargo add ark-snarkjs
 
 ## Example
 
-Here is a full example with a simple circuit, proof generation, verification, and exporting proof + verifying key into snarkjs-compatible JSON.
+Given an Arkworks proof, verifying key, and public inputs, export them from a function returning `std::io::Result`:
 
 ```rust
-let proof_json = export_proof::<ark_bn254::Bn254, _>(
-    &proof,
-    &public_inputs,
-    "proof.json",
-);
+use ark_bn254::Bn254;
+use ark_snarkjs::{export_proof, export_proof_garaga, export_vk};
 
-let proof_json = export_proof_garaga::<ark_bn254::Bn254, _>(
-    &proof, 
-    &public_inputs, 
-    "garaga_proof.json"
-);
-
-let vk_json = export_vk::<ark_bn254::Bn254, _>(
-    &vk,
-    public_inputs.len(),
-    "verification_key.json",
-);
+export_proof::<Bn254, _>(&proof, &public_inputs, "proof.json")?;
+export_proof_garaga::<Bn254, _>(&proof, &public_inputs, "garaga_proof.json")?;
+export_vk::<Bn254, _>(&vk, public_inputs.len(), "verification_key.json")?;
 ```
 
-Both `proof.json` and `vk.json` are fully compatible with snarkjs, so you can directly use them with the `snarkjs verify` command.
+To verify the snarkjs proof, write its public signals to a separate file:
+
+```sh
+node -e 'const fs = require("node:fs"); const proof = JSON.parse(fs.readFileSync("proof.json", "utf8")); fs.writeFileSync("public.json", JSON.stringify(proof.publicSignals));'
+npx --yes snarkjs groth16 verify verification_key.json public.json proof.json
+```
 
 ## Supported Curves
 
