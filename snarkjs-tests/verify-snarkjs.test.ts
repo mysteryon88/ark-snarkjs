@@ -76,8 +76,11 @@ function makeWrongPublicSignals(publicSignals: PublicSignals): PublicSignals {
 const artifactPairs = collectArtifactPairs(targetOutputRoot);
 
 describe("snarkjs verification for target/test-output exports", () => {
-  it("finds at least one proof and verification key pair", () => {
-    expect(artifactPairs.length).toBeGreaterThan(0);
+  it("finds proof and verification key pairs for both supported curves", () => {
+    const curves = artifactPairs.map(({ verificationKeyPath }) =>
+      loadJson<{ curve: string }>(verificationKeyPath).curve,
+    );
+    expect(curves).toEqual(expect.arrayContaining(["bn128", "bls12381"]));
   });
 
   for (const artifact of artifactPairs) {

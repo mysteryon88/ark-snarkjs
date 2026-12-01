@@ -1,0 +1,32 @@
+name: snarkjs-compatibility
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  arkworks-to-snarkjs:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: .tmp/source
+    env:
+      TEMP: "${{ github.workspace }}/.tmp"
+      TMP: "${{ github.workspace }}/.tmp"
+      TMPDIR: "${{ github.workspace }}/.tmp"
+      CARGO_TARGET_DIR: "${{ github.workspace }}/.tmp/rust-target"
+      NPM_CONFIG_CACHE: "${{ github.workspace }}/.tmp/npm-cache"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: .tmp/source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - run: cargo test --all-targets
+      - run: npm ci --ignore-scripts --prefix snarkjs-tests
+      - run: npm test --prefix snarkjs-tests
